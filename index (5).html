@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>곱셈 마스터 퀴즈 🌟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff6b9d;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        .score-item {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 12px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            flex: 1;
+            text-align: center;
+        }
+
+        .score-item span {
+            display: block;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .score-item strong {
+            font-size: 20px;
+            color: #ff6b9d;
+        }
+
+        .quiz-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .difficulty {
+            display: inline-block;
+            margin-left: 10px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .difficulty.easy { background: #c3f0ca; color: #2d6a4f; }
+        .difficulty.medium { background: #fff4a3; color: #d68910; }
+        .difficulty.hard { background: #ffccd5; color: #c9184a; }
+
+        .question {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%);
+            border: 3px solid transparent;
+            padding: 18px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #333;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255,107,157,0.3);
+            border-color: #ff6b9d;
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #c3f0ca 0%, #90ee90 100%);
+            border-color: #2d6a4f;
+            animation: correct 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #ffccd5 0%, #ff9999 100%);
+            border-color: #c9184a;
+            animation: shake 0.5s;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes correct {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 16px;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #c3f0ca;
+            color: #2d6a4f;
+            display: block;
+        }
+
+        .feedback.wrong {
+            background: #ffccd5;
+            color: #c9184a;
+            display: block;
+        }
+
+        .feedback-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            display: none;
+            transition: all 0.3s;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff6b9d;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .result-message {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #333;
+            border: none;
+            padding: 18px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255,154,158,0.4);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .question {
+                font-size: 20px;
+            }
+
+            .option-btn {
+                font-size: 18px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 곱셈 마스터 퀴즈 🌟</h1>
+            <div class="score-board">
+                <div class="score-item">
+                    <span>문제</span>
+                    <strong id="current-q">1</strong> / 10
+                </div>
+                <div class="score-item">
+                    <span>점수</span>
+                    <strong id="score">0</strong>점
+                </div>
+                <div class="score-item">
+                    <span>정답률</span>
+                    <strong id="accuracy">0</strong>%
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-card" id="quiz-card">
+            <div>
+                <span class="question-number" id="q-number">문제 1</span>
+                <span class="difficulty" id="difficulty">하</span>
+            </div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback"></div>
+            <button class="next-btn" id="next-btn">다음 문제 →</button>
+        </div>
+
+        <div class="result-card" id="result-card">
+            <div class="result-emoji" id="result-emoji"></div>
+            <div class="result-title">퀴즈 완료!</div>
+            <div class="result-score" id="final-score"></div>
+            <div class="result-message" id="result-message"></div>
+            <button class="restart-btn" onclick="location.reload()">다시 도전하기 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // 하 난이도 (3문제) - 한 자리 수 × 한 자리 수 (받아올림 없음)
+            {
+                difficulty: 'easy',
+                question: '2 × 3 = ?',
+                options: [6, 5, 8, 9],
+                correct: 0,
+                explanation: '2를 3번 더하면 2 + 2 + 2 = 6이에요!'
+            },
+            {
+                difficulty: 'easy',
+                question: '3 × 2 = ?',
+                options: [5, 6, 8, 4],
+                correct: 1,
+                explanation: '3을 2번 더하면 3 + 3 = 6이에요!'
+            },
+            {
+                difficulty: 'easy',
+                question: '4 × 2 = ?',
+                options: [6, 10, 8, 12],
+                correct: 2,
+                explanation: '4를 2번 더하면 4 + 4 = 8이에요!'
+            },
+            // 중 난이도 (5문제) - 한 자리 수 × 한 자리 수 (받아올림 1번)
+            {
+                difficulty: 'medium',
+                question: '6 × 4 = ?',
+                options: [20, 24, 28, 18],
+                correct: 1,
+                explanation: '6 × 4 = 24예요. 6 + 6 + 6 + 6 = 24로 계산할 수 있어요!'
+            },
+            {
+                difficulty: 'medium',
+                question: '7 × 3 = ?',
+                options: [18, 21, 24, 28],
+                correct: 1,
+                explanation: '7 × 3 = 21이에요. 7 + 7 + 7 = 21이에요!'
+            },
+            {
+                difficulty: 'medium',
+                question: '5 × 5 = ?',
+                options: [20, 30, 25, 15],
+                correct: 2,
+                explanation: '5 × 5 = 25예요. 5를 5번 더하면 25가 돼요!'
+            },
+            {
+                difficulty: 'medium',
+                question: '8 × 4 = ?',
+                options: [28, 24, 32, 36],
+                correct: 2,
+                explanation: '8 × 4 = 32예요. 8 + 8 + 8 + 8 = 32예요!'
+            },
+            {
+                difficulty: 'medium',
+                question: '9 × 3 = ?',
+                options: [24, 27, 21, 18],
+                correct: 1,
+                explanation: '9 × 3 = 27이에요. 9 + 9 + 9 = 27이에요!'
+            },
+            // 상 난이도 (2문제) - 두 자리 수 × 두 자리 수 (받아올림 2번)
+            {
+                difficulty: 'hard',
+                question: '23 × 14 = ?',
+                options: [322, 312, 302, 332],
+                correct: 0,
+                explanation: '23 × 14 = 322예요. (23 × 10) + (23 × 4) = 230 + 92 = 322로 계산해요!'
+            },
+            {
+                difficulty: 'hard',
+                question: '35 × 12 = ?',
+                options: [410, 430, 420, 400],
+                correct: 2,
+                explanation: '35 × 12 = 420이에요. (35 × 10) + (35 × 2) = 350 + 70 = 420이에요!'
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let correctCount = 0;
+        let answered = false;
+
+        const difficultyNames = {
+            'easy': '하',
+            'medium': '중',
+            'hard': '상'
+        };
+
+        function loadQuestion() {
+            if (currentQuestion >= quizData.length) {
+                showResult();
+                return;
+            }
+
+            answered = false;
+            const q = quizData[currentQuestion];
+            
+            document.getElementById('current-q').textContent = currentQuestion + 1;
+            document.getElementById('q-number').textContent = `문제 ${currentQuestion + 1}`;
+            
+            const difficultyEl = document.getElementById('difficulty');
+            difficultyEl.textContent = difficultyNames[q.difficulty];
+            difficultyEl.className = 'difficulty ' + q.difficulty;
+            
+            document.getElementById('question').textContent = q.question;
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('next-btn').classList.remove('show');
+
+            const optionsEl = document.getElementById('options');
+            optionsEl.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(index);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizData[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            const feedbackEl = document.getElementById('feedback');
+            
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selected === q.correct) {
+                buttons[selected].classList.add('correct');
+                score += 10;
+                correctCount++;
+                
+                feedbackEl.className = 'feedback correct';
+                feedbackEl.innerHTML = `
+                    <div class="feedback-title">잘했어요! 🎉</div>
+                    <div>${q.explanation}</div>
+                `;
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+                
+                feedbackEl.className = 'feedback wrong';
+                feedbackEl.innerHTML = `
+                    <div class="feedback-title">아쉬워요! 💪</div>
+                    <div><strong>정답:</strong> ${q.options[q.correct]}</div>
+                    <div>${q.explanation}</div>
+                `;
+            }
+
+            document.getElementById('score').textContent = score;
+            updateAccuracy();
+            document.getElementById('next-btn').classList.add('show');
+        }
+
+        function updateAccuracy() {
+            const accuracy = Math.round((correctCount / (currentQuestion + 1)) * 100);
+            document.getElementById('accuracy').textContent = accuracy;
+        }
+
+        function showResult() {
+            document.getElementById('quiz-card').style.display = 'none';
+            const resultCard = document.getElementById('result-card');
+            resultCard.classList.add('show');
+
+            const accuracy = Math.round((correctCount / quizData.length) * 100);
+            
+            let emoji, message;
+            if (score >= 90) {
+                emoji = '🏆';
+                message = '완벽해요! 곱셈 천재예요!';
+            } else if (score >= 70) {
+                emoji = '🎉';
+                message = '훌륭해요! 곱셈을 잘 이해하고 있어요!';
+            } else if (score >= 50) {
+                emoji = '👍';
+                message = '좋아요! 조금만 더 연습하면 완벽해질 거예요!';
+            } else {
+                emoji = '💪';
+                message = '힘내요! 곱셈을 다시 한번 복습해봐요!';
+            }
+
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('final-score').textContent = `${score}점`;
+            document.getElementById('result-message').innerHTML = `
+                ${message}<br>
+                정답: ${correctCount}개 / 10개 (${accuracy}%)
+            `;
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            currentQuestion++;
+            loadQuestion();
+        };
+
+        // 시작
+        loadQuestion();
+    </script>
+</body>
+</html>
